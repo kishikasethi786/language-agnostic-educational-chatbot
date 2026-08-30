@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nexus Learn AI - a multilingual educational chatbot.">
+    <title>Nexus Learn AI — Educational Assistant</title>
+
+    <!-- Tailwind CSS keeps the requested dark-mode design easy to customize. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        zinc: {
+                            950: '#09090b'
+                        }
+                    },
+                    boxShadow: {
+                        glow: '0 0 45px rgba(99, 102, 241, 0.18)'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="min-h-screen bg-zinc-950 text-white">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="grid-overlay"></div>
+
+    <header class="nav-shell">
+        <a class="brand" href="/" aria-label="Nexus Learn AI home">
+            <span class="brand-orb" aria-hidden="true">
+                <span></span>
+            </span>
+            <span>Nexus <strong>Learn</strong> AI</span>
+        </a>
+
+        <div class="nav-actions">
+            <button id="settingsBtn" class="icon-btn" type="button" aria-label="Open settings" title="Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z"/>
+                    <path d="m19.4 15 .1.1a2 2 0 0 1-2.8 2.8l-.1-.1a2 2 0 0 0-3.4 1.4V19a2 2 0 0 1-4 0v-.2a2 2 0 0 0-3.4-1.4l-.1.1A2 2 0 0 1 3 14.7l.1-.1A2 2 0 0 0 1.7 11H1.5a2 2 0 0 1 0-4h.2A2 2 0 0 0 3.1 3.6L3 3.5A2 2 0 0 1 5.8.7l.1.1A2 2 0 0 0 9.3-.6V-.8a2 2 0 0 1 4 0v.2a2 2 0 0 0 3.4 1.4l.1-.1A2 2 0 0 1 19.6 3.5l-.1.1a2 2 0 0 0 1.4 3.4h.2a2 2 0 0 1 0 4h-.2a2 2 0 0 0-1.5 3.9Z"/>
+                </svg>
+            </button>
+            <button class="signin-btn" type="button" id="signinBtn">Sign In</button>
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="hero" id="hero">
+            <div class="eyebrow"><span></span> Multilingual academic assistant</div>
+            <h1>What can I help you <span>create today?</span></h1>
+            <p class="subtitle">Your intelligent assistant for learning, coding, and brainstorming.</p>
+
+            <div class="chat-shell">
+                <div id="chatbox" class="chatbox" aria-live="polite" aria-label="Chat messages"></div>
+
+                <form id="chatForm" class="composer">
+                    <div class="composer-top">
+                        <button id="attachBtn" class="attach-btn" type="button" aria-label="Attach a file" title="Attach a file">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m20.5 11.5-8.7 8.7a5 5 0 0 1-7.1-7.1l9.2-9.2a3.5 3.5 0 0 1 5 5l-9.3 9.3a2 2 0 0 1-2.8-2.8l8.4-8.4"/>
+                            </svg>
+                        </button>
+                        <textarea id="messageInput" name="message" rows="1"
+                            placeholder="Ask anything or type '/' for commands..."
+                            autocomplete="off" required></textarea>
+
+                        <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message" title="Send">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m5 12 14-7-3.5 14-3.5-5.5L5 12Z"/>
+                                <path d="M12 13.5 19 5"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="composer-bottom">
+                        <button type="button" class="language-pill" id="languageBtn">
+                            <span class="globe">◎</span>
+                            <span id="languageLabel">Auto Detect</span>
+                            <span class="chevron">⌄</span>
+                        </button>
+                        <span id="attachmentName" class="attachment-name"></span>
+                        <span class="hint">Press <kbd>Enter</kbd> to send · <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
+                    </div>
+                    <input id="fileInput" type="file" hidden>
+                    <input id="languageInput" type="hidden" name="language" value="auto">
+                </form>
+            </div>
+
+            <div id="suggestions" class="suggestions">
+                <button class="suggestion-card" type="button" data-prompt="Explain quantum computing in simple words.">
+                    <span class="suggestion-icon">✦</span>
+                    <span>Explain quantum computing</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Write a Python script to calculate the factorial of a number.">
+                    <span class="suggestion-icon">⌘</span>
+                    <span>Write a Python script</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Make a simple study plan for my exams.">
+                    <span class="suggestion-icon">◈</span>
+                    <span>Make a study plan</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Summarize the main idea of a topic I am studying.">
+                    <span class="suggestion-icon">≡</span>
+                    <span>Summarize my notes</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>AI can make mistakes. Please verify important information.</span>
+        <span class="footer-links"><button type="button" id="privacyBtn">Privacy</button><button type="button" id="termsBtn">Terms</button></span>
+    </footer>
+
+    <div id="settingsPanel" class="settings-panel" aria-hidden="true">
+        <div class="settings-card">
+            <div class="settings-head">
+                <div>
+                    <p class="settings-kicker">Preferences</p>
+                    <h2>Chat settings</h2>
+                </div>
+                <button id="closeSettings" class="icon-btn" type="button" aria-label="Close settings">×</button>
+            </div>
+            <label for="languageSelect">Response language</label>
+            <select id="languageSelect">
+                <option value="auto">Auto Detect</option>
+                {% for code, name in languages.items() %}
+                    <option value="{{ code }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+            <button id="clearChat" class="clear-btn" type="button">Clear conversation</button>
+            <p class="settings-note">Language translation uses an online translation service, so an internet connection is required for translated replies.</p>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+
+<script>
+const form = document.getElementById('chatForm');
+const input = document.getElementById('messageInput');
+const chatbox = document.getElementById('chatbox');
+const sendBtn = document.getElementById('sendBtn');
+const languageInput = document.getElementById('languageInput');
+const languageLabel = document.getElementById('languageLabel');
+const languageSelect = document.getElementById('languageSelect');
+const settingsPanel = document.getElementById('settingsPanel');
+const toast = document.getElementById('toast');
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+function resizeInput() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 150) + 'px';
+}
+
+function addMessage(text, type) {
+    const row = document.createElement('div');
+    row.className = `message-row ${type}`;
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    chatbox.appendChild(row);
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+function setLoading(isLoading) {
+    sendBtn.disabled = isLoading;
+    sendBtn.classList.toggle('loading', isLoading);
+    sendBtn.innerHTML = isLoading
+        ? '<span class="spinner"></span>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 14-7-3.5 14-3.5-5.5L5 12Z"/><path d="M12 13.5 19 5"/></svg>';
+}
+
+async function sendMessage(message) {
+    message = message.trim();
+    if (!message || sendBtn.disabled) return;
+
+    addMessage(message, 'user');
+    input.value = '';
+    resizeInput();
+    document.getElementById('suggestions').classList.add('hidden');
+    chatbox.classList.add('visible');
+
+    const typing = document.createElement('div');
+    typing.className = 'message-row bot';
+    typing.id = 'typing';
+    typing.innerHTML = '<div class="message-bubble typing"><span></span><span></span><span></span></div>';
+    chatbox.appendChild(typing);
+    chatbox.scrollTop = chatbox.scrollHeight;
+    setLoading(true);
+
+    try {
+        const response = await fetch('/get_response', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                message,
+                language: languageInput.value
+            })
+        });
+
+        const data = await response.json();
+        document.getElementById('typing')?.remove();
+
+        if (!response.ok) throw new Error(data.reply || 'Request failed');
+        addMessage(data.reply, 'bot');
+    } catch (error) {
+        document.getElementById('typing')?.remove();
+        addMessage('I could not connect to the chatbot service. Please make sure the Flask server is running and try again.', 'bot');
+    } finally {
+        setLoading(false);
+        input.focus();
+    }
+}
+
+form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    sendMessage(input.value);
+});
+
+input.addEventListener('input', resizeInput);
+input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+    }
+});
+
+document.querySelectorAll('.suggestion-card').forEach(card => {
+    card.addEventListener('click', () => {
+        input.value = card.dataset.prompt;
+        resizeInput();
+        input.focus();
+    });
+});
+
+document.getElementById('attachBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (file) {
+        document.getElementById('attachmentName').textContent = `Attached: ${file.name}`;
+        showToast('Attachment selected. Text chat is ready to send.');
+    }
+});
+
+function openSettings() {
+    settingsPanel.classList.add('open');
+    settingsPanel.setAttribute('aria-hidden', 'false');
+}
+function closeSettings() {
+    settingsPanel.classList.remove('open');
+    settingsPanel.setAttribute('aria-hidden', 'true');
+}
+document.getElementById('settingsBtn').addEventListener('click', openSettings);
+document.getElementById('closeSettings').addEventListener('click', closeSettings);
+settingsPanel.addEventListener('click', (e) => {
+    if (e.target === settingsPanel) closeSettings();
+});
+
+languageSelect.addEventListener('change', () => {
+    languageInput.value = languageSelect.value;
+    languageLabel.textContent = languageSelect.options[languageSelect.selectedIndex].text;
+    closeSettings();
+    showToast(`Responses set to ${languageLabel.textContent}.`);
+});
+
+document.getElementById('languageBtn').addEventListener('click', openSettings);
+document.getElementById('clearChat').addEventListener('click', () => {
+    chatbox.innerHTML = '';
+    chatbox.classList.remove('visible');
+    document.getElementById('suggestions').classList.remove('hidden');
+    closeSettings();
+    showToast('Conversation cleared.');
+});
+
+document.getElementById('signinBtn').addEventListener('click', () => showToast('Sign-in is ready for a future authentication module.'));
+document.getElementById('privacyBtn').addEventListener('click', () => showToast('Privacy: this demo does not store your conversations.'));
+document.getElementById('termsBtn').addEventListener('click', () => showToast('Terms: verify important information before relying on it.'));
+
+resizeInput();
+input.focus();
+</script>
+</body>
+</html>
